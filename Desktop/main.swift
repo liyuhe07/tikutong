@@ -3,8 +3,18 @@ import WebKit
 import UniformTypeIdentifiers
 
 final class DesktopApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigationDelegate {
-    private let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("习概通开源版",isDirectory:true)
+    private let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("题库通",isDirectory:true)
     private lazy var store = folder.appendingPathComponent("library.json")
+    // Carry forward v1.3.0 progress once. Leave the original file untouched.
+    private func migrateLibrary() throws {
+        let files = FileManager.default
+        guard !files.fileExists(atPath:store.path) else { return }
+        let previous = folder.deletingLastPathComponent()
+            .appendingPathComponent("习概通开源版/library.json")
+        guard files.fileExists(atPath:previous.path) else { return }
+        try files.createDirectory(at:folder,withIntermediateDirectories:true)
+        try files.copyItem(at:previous,to:store)
+    }
     private var window: NSWindow!
     private var web: WKWebView!
     private var latest = ""
@@ -23,7 +33,7 @@ final class DesktopApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
         let height = min(835, (NSScreen.main?.visibleFrame.height ?? 860) - 85)
         window = NSWindow(contentRect:NSRect(x:0,y:0,width:720,height:height), styleMask:[.titled,.closable,.miniaturizable,.resizable], backing:.buffered, defer:false)
         window.contentMinSize = NSSize(width:390,height:485)
-        window.title = "习概通开源版"
+        window.title = "题库通"
         window.isReleasedWhenClosed = false
         window.tabbingMode = .disallowed
         window.contentView = web
@@ -56,11 +66,11 @@ final class DesktopApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
             item.submenu=menu
             return menu
         }
-        let app=menu("习概通开源版")
-        app.addItem(withTitle:"关于习概通开源版",action:#selector(NSApplication.orderFrontStandardAboutPanel(_:)),keyEquivalent:"")
+        let app=menu("题库通")
+        app.addItem(withTitle:"关于题库通",action:#selector(NSApplication.orderFrontStandardAboutPanel(_:)),keyEquivalent:"")
         app.addItem(.separator())
-        app.addItem(withTitle:"隐藏习概通开源版",action:#selector(NSApplication.hide(_:)),keyEquivalent:"h")
-        app.addItem(withTitle:"退出习概通开源版",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
+        app.addItem(withTitle:"隐藏题库通",action:#selector(NSApplication.hide(_:)),keyEquivalent:"h")
+        app.addItem(withTitle:"退出题库通",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
         let file=menu("文件")
         file.addItem(withTitle:"导入题库…",action:#selector(openImport),keyEquivalent:"o").target=self
         file.addItem(withTitle:"关闭窗口",action:#selector(NSWindow.performClose(_:)),keyEquivalent:"w")
@@ -113,7 +123,7 @@ final class DesktopApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
     private func export(_ text:String){
         let panel=NSSavePanel()
         panel.allowedContentTypes=[.json]
-        panel.nameFieldStringValue="习概通-\(Int(Date().timeIntervalSince1970)).json"
+        panel.nameFieldStringValue="题库通-\(Int(Date().timeIntervalSince1970)).json"
         panel.beginSheetModal(for:window){ response in
             guard response == .OK,let url=panel.url else{return}
             do{try Data(text.utf8).write(to:url,options:.atomic)}catch{self.failure(error)}
@@ -126,6 +136,7 @@ final class DesktopApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
         do{
             switch op {
             case "load":
+                try migrateLibrary()
                 latest=FileManager.default.fileExists(atPath:store.path) ? try String(contentsOf:store,encoding:.utf8) : ""
                 deliver("boot",latest)
             case "ready":
@@ -139,7 +150,7 @@ final class DesktopApp: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
             case "theme":
                 NSApp.appearance=text=="dark" ? NSAppearance(named:.darkAqua) : (text=="light" ? NSAppearance(named:.aqua) : nil)
             case "awake":
-                if text=="yes" && awake==nil {awake=ProcessInfo.processInfo.beginActivity(options:[.idleDisplaySleepDisabled],reason:"习概通练习")}
+                if text=="yes" && awake==nil {awake=ProcessInfo.processInfo.beginActivity(options:[.idleDisplaySleepDisabled],reason:"题库通练习")}
                 if text != "yes",let token=awake {ProcessInfo.processInfo.endActivity(token);awake=nil}
             case "haptic": NSHapticFeedbackManager.defaultPerformer.perform(.generic,performanceTime:.now)
             case "restore":readFile(bank:false)
