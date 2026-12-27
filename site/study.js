@@ -116,7 +116,7 @@ function removeBank(){
   },'确认移除');
 }
 function importBank(error=''){
-  sheet('导入题库',`<p class="caption mt mb">选择 UTF-8 文件，或直接粘贴表格和知识点。内容只在本机处理。</p>
+  sheet('导入题库',`<p class="caption mt mb">支持各学科题库。选择 UTF-8 文件，或直接粘贴表格和知识点。内容只在本机处理。</p>
     ${btn('fileBank',icon('restore')+'选择文件','soft wide')}
     <p class="muted center">CSV · TSV · JSON · TXT · Markdown</p>
     <label class="label block" for="bankName">题库名称</label>
@@ -230,7 +230,7 @@ function home(){
   const pending=book(db)[0].size;
   const hero=s?`<small>继续练习</small><h1>${esc(s.name)}</h1><p class="caption">${s.phase==='result'?status(s):s.round?'错题第 '+s.round+' 轮':'已完成 '+count(s)+' 题'}</p>${strip(count(s),s.ids.length)}${btn('open:'+k,(s.phase==='result'||s.round?'继续重做':'继续练习')+icon('arrow'),'primary wide')}`:
     `<small>${n===-1?'复习完成':'章节练习'}</small><h1>${n===-1?'全部章节已掌握':esc(BANK[n].name)}</h1><p class="caption mb">${n===-1?'可以回顾历史错题':BANK[n].items.length+' 道题 · '+new Set(BANK[n].items.map(q=>q.type)).size+' 种题型'}</p>${btn(n===-1?'book:3':'begin:'+n,(n===-1?'回顾错题':'开始练习')+icon('arrow'),'primary wide mt')}`;
-  layout(top('习概通','',settingsButton()),`<div class="line library">${btn('library',icon('book',18)+'<span>'+esc(current().name)+'</span>'+icon('down',15),'bankTitle')}${btn('importBank',icon('restore',16)+'导入题库','soft')}</div><section class="hero">${art(n===-1&&!s)}${hero}</section>
+  layout(top('题库通','',settingsButton()),`<div class="line library">${btn('library',icon('book',18)+'<span>'+esc(current().name)+'</span>'+icon('down',15),'bankTitle')}${btn('importBank',icon('restore',16)+'导入题库','soft')}</div><section class="hero">${art(n===-1&&!s)}${hero}</section>
     <h2>复习概览</h2>${metrics([['已掌握',total+' / '+all.length],['待重做',pending+' 题']])}
     <div class="box">${row('book:-1','wrong','首轮错题','按章节重做','<small>'+archiveCount()+' 题</small>')}${row('book:0','repeat','待重做','',pending?'<small>'+pending+' 题</small>':'')}${row('book:2','target','高频错题')+row('book:3','time','历史错题')}</div>
     <h2>快速练习</h2><div class="box">${row('custom','grid','专项练习','按章节、题型或题量组合')+row('search','search','搜索题目')}</div>`);
@@ -391,7 +391,7 @@ function settings(){
     ${bridge?pref('触感反馈','haptic')+pref('答题时屏幕常亮','awake'):''}</div>
     <p class="muted">答错或标记不确定时停留。错题需要连续两次答对且未标星，才能移出重做列表。</p>
     <div class="label">本地数据</div><div class="box">${row('library','book','我的题库',esc(current().name))+row('export','export','备份当前题库与记录')+row('restore','restore','从备份添加题库')}</div>
-    <p class="muted">习概通开源版 v1.3.0 · ${BANK.length} 章 · ${all.length} 题<br>主要开发者 @liyuhe07 · 数据仅保存在本机。备份含题目和作答，请妥善保管。</p>`);
+    <p class="muted">题库通 v1.3.1 · ${BANK.length} 章 · ${all.length} 题<br>主要开发者 @liyuhe07 · 数据仅保存在本机。备份含题目和作答，请妥善保管。</p>`);
 }
 function reviewBackup(text){
   try{
@@ -599,7 +599,7 @@ function act(a,b,c){
     case 'export':{
       let t=JSON.stringify({format:'xgt-bank-1',...current()});
       if(bridge)post('export',t);else{
-        const anchor=document.createElement('a');anchor.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));anchor.download='习概通-'+today()+'.json';anchor.click();setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
+        const anchor=document.createElement('a');anchor.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));anchor.download='题库通-'+today()+'.json';anchor.click();setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
       }break;
     }
     case 'restore':
